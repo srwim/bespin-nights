@@ -4,8 +4,17 @@ import os
 import ssl
 
 files = ("hero.png", "banner.png", "banner@2x.png", "status.php", ".htaccess", "index.html")
+host = os.environ["FTP_SERVER"].strip().rstrip(".")
+if not host or ":" in host or "/" in host:
+    raise ValueError("FTP_SERVER must contain only a hostname. Set FTP_PORT separately.")
+if "." not in host:
+    raise ValueError("FTP_SERVER is a short name. Use the full DNS name from the hosting account.")
+port = int(os.getenv("FTP_PORT") or "21")
+if not 1 <= port <= 65535:
+    raise ValueError("FTP_PORT must be between 1 and 65535.")
+print("Using explicit FTPS with the", "default port" if port == 21 else "configured custom port")
 with FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
-    ftp.connect(os.environ["FTP_SERVER"], 21)
+    ftp.connect(host, port)
     ftp.login(os.environ["FTP_USERNAME"], os.environ["FTP_PASSWORD"])
     ftp.prot_p()
     existing = {name.rsplit("/", 1)[-1] for name in ftp.nlst()}
