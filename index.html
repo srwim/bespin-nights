@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bespin Nights: a Core3 test server for r/swg</title>
+<meta name="description" content="Bespin Nights is a demonstration Core3 server used to test the r/swg live population tracker and the SWG Unified Launchpad.">
+<meta property="og:title" content="Bespin Nights">
+<meta property="og:description" content="A Core3 test server for the r/swg live population tracker.">
+<meta property="og:image" content="banner.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Schibsted+Grotesk:wght@400;500&display=swap">
+<style>
+:root{--ground:#0e0c0a;--surface:#17140f;--line:#2c261e;--text:#eee3cf;--muted:#a89c86;--accent:#e0703a;--ok:#7fc28f}
+*{box-sizing:border-box}
+html{background:var(--ground);color:var(--text);font:400 17px/1.65 'Schibsted Grotesk',system-ui,sans-serif}
+body{margin:0}
+a{color:var(--accent);text-underline-offset:3px}a:hover{color:#f08a55}
+.hero{position:relative;height:clamp(360px,42vw,600px);overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+.hero .copy{position:absolute;left:clamp(20px,5vw,72px);bottom:clamp(28px,6vw,72px);right:20px}
+h1{margin:0;font:400 clamp(56px,9vw,128px)/0.95 Gloock,serif;letter-spacing:-0.02em;color:#f4ead8}
+.tag{margin:12px 0 0;font-size:clamp(16px,1.6vw,20px);color:#ead9c0}
+main,.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(20px,5vw,40px)}
+.status{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;padding:22px 0;border-bottom:1px solid var(--line)}
+.status .count{font:400 clamp(30px,4vw,44px)/1 Gloock,serif}
+.status .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok);margin-right:10px;vertical-align:middle}
+.status .dot.down{background:var(--muted)}
+.status .meta{color:var(--muted);font-size:15px}
+.grid{display:flex;flex-wrap:wrap;gap:24px 72px;padding:56px 0 24px}
+.grid > div{flex:1 1 380px;min-width:0}
+h2{margin:0 0 12px;font:400 30px/1.2 Gloock,serif}
+p{margin:0 0 14px;max-width:62ch}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 24px;margin:0;font-size:15px}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfc4ae}
+.owners{margin:32px 0 64px;padding:28px 32px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.owners p:last-child{margin-bottom:0}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header class="hero">
+<img src="hero.png" alt="A city of slim towers on a floating rock, silhouetted against a setting gas giant above a sea of clouds at dusk" width="2400" height="800">
+<div class="copy">
+<h1>Bespin Nights</h1>
+<p class="tag">Pre-CU · Core3 · a sky city above the clouds</p>
+</div>
+</header>
+<main>
+<section class="status" aria-live="polite">
+<span class="count"><span class="dot" id="dot" aria-hidden="true"></span><span id="online">—</span> simulated players online</span>
+<span class="meta" id="meta">Loading sample data…</span>
+</section>
+
+<div class="grid">
+<div>
+<h2>A test server, on purpose</h2>
+<p>Bespin Nights is a demonstration Core3 server. It exists to test the r/swg live population tracker and the SWG Unified Launchpad from end to end, so its player counts are sample data on a daily curve.</p>
+<p>There is no game world to log into yet.</p>
+</div>
+<div>
+<dl>
+<dt>Era</dt><dd>Pre-CU</dd>
+<dt>Engine</dt><dd>Core3 (SWGEmu-based)</dd>
+<dt>Status address</dt><dd><code>https://arok.ai/bespin-nights/status.json</code></dd>
+<dt>Population</dt><dd>Sample data, read by the r/swg tracker every 15 minutes</dd>
+</dl>
+</div>
+</div>
+
+<section class="owners">
+<h2>Run your own server?</h2>
+<p>We’re testing population reporting for the <a href="https://github.com/srwim/SWG-Unified-Launchpad">SWG Unified Launchpad</a> and r/swg. This demo uses simulated player counts.</p>
+</section>
+</main>
+<footer><div class="wrap">Bespin Nights is a test server for r/swg. Banner art is original.</div></footer>
+<script>
+async function refresh() {
+
+  const online = document.getElementById('online');
+  const meta = document.getElementById('meta');
+  const dot = document.getElementById('dot');
+  try {
+    const r = await fetch('status.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const s = await r.json();
+    dot.classList.remove("down");
+    const time = new Date(s.updated).toISOString().slice(11, 16);
+    online.textContent = Number(s.online).toLocaleString('en-US');
+    meta.textContent = `peak ${Number(s.peak).toLocaleString('en-US')} in the last 24 hours · updated ${time} UTC`;
+  } catch {
+    online.textContent = '—';
+    dot.classList.add('down');
+    meta.textContent = 'Sample feed unavailable';
+  }
+}
+refresh();
+setInterval(refresh, 60000);
+</script>
+</body>
+</html>
+

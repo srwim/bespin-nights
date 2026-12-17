@@ -1,0 +1,24 @@
+"""Deploy only public assets to the dedicated Bespin Nights FTPS account."""
+from ftplib import FTP_TLS
+import os
+import ssl
+
+files = ("hero.png", "banner.png", "banner@2x.png", "status.php", ".htaccess", "index.html")
+with FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
+    ftp.connect(os.environ["FTP_SERVER"], 21)
+    ftp.login(os.environ["FTP_USERNAME"], os.environ["FTP_PASSWORD"])
+    ftp.prot_p()
+    existing = {name.rsplit("/", 1)[-1] for name in ftp.nlst()}
+    unknown = existing - set(files) - {".", "..", ".ftpquota", ".well-known", "cgi-bin", "status.json"}
+    if unknown:
+        raise RuntimeError("Unexpected files in the FTP home. Check the account directory.")
+    for name in ("index.html", ".htaccess", "status.php"):
+        if name in existing:
+            data = bytearray()
+            ftp.retrbinary("RETR " + name, data.extend)
+            if b"Bespin Nights" not in data and not (name == ".htaccess" and data == open(name, "rb").read()):
+                raise RuntimeError("Unrecognized existing " + name + ". Stopping before upload.")
+    for name in files:
+        with open(name, "rb") as source:
+            ftp.storbinary("STOR " + name, source)
+        print("Uploaded", name)
