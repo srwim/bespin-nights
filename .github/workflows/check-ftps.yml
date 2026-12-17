@@ -1,0 +1,25 @@
+name: Verify cPanel FTPS hostname
+on:
+  push:
+    branches: [check-ftps-certificate]
+permissions: {}
+jobs:
+  certificate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Confirm DNS and TLS without login
+        env:
+          HOST: ${{ secrets.FTP_SERVER }}
+        run: |
+          python3 - <<'PY'
+          import os,socket,ssl,ftplib
+          name='gator3265.hostgator.com'
+          ip=socket.gethostbyname(os.environ['HOST'].strip())
+          print('Provider DNS:',ip)
+          with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=20) as ftp:
+              ftp.connect(ip,21)
+              ftp.host=name
+              ftp.auth()
+              print('Hostname verification: passed')
+          PY
