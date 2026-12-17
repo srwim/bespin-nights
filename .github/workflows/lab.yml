@@ -14,6 +14,10 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover
+      - name: Test character creation with mock inventory
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror hosting/test_grant.cpp -o "$RUNNER_TEMP/test_grant"
+          "$RUNNER_TEMP/test_grant"
       - name: Check unit syntax against a harmless stand-in
         run: |
           sed 's|^ExecStart=.*|ExecStart=/usr/bin/true|' hosting/bespin-nights.service > "$RUNNER_TEMP/bespin-nights.service"
