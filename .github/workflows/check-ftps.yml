@@ -15,11 +15,11 @@ jobs:
           python3 - <<'PY'
           import os,socket,ssl,ftplib
           name='gator3265.hostgator.com'
-          ip=socket.gethostbyname(name)
+          ip=socket.gethostbyname(os.environ['HOST'].strip())
           print('Provider DNS:',ip)
-          print('Same address:',ip in socket.gethostbyname_ex(os.environ['HOST'].strip())[2])
           with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=20) as ftp:
-              ftp.connect(name,21)
+              ftp.connect(ip,21)
+              ftp.host=name
               ftp.auth()
               print('Hostname verification: passed')
           PY
