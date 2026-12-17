@@ -2,6 +2,12 @@
 from ftplib import FTP_TLS
 import os
 import ssl
+from io import BytesIO
+from pathlib import Path
+from registration import render
+
+page = render(Path("index.html").read_text(encoding="utf-8"),
+              os.getenv("REGISTRATION_URL", "").strip()).encode("utf-8")
 
 files = ("hero.png", "banner.png", "banner@2x.png", "status.php", ".htaccess", "index.html")
 host = os.environ["FTP_SERVER"].strip().rstrip(".")
@@ -31,6 +37,6 @@ with FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
             if b"Bespin Nights" not in data and not (name == ".htaccess" and data == open(name, "rb").read()):
                 raise RuntimeError("Unrecognized existing " + name + ". Stopping before upload.")
     for name in files:
-        with open(name, "rb") as source:
+        with (BytesIO(page) if name == "index.html" else open(name, "rb")) as source:
             ftp.storbinary("STOR " + name, source)
         print("Uploaded", name)

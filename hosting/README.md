@@ -30,3 +30,11 @@ The service expects an unprivileged account named bespin, a configured database 
 - Verify launch to space, movement, docking and return to ground separately before claiming JTL support.
 
 These are test targets, not features implemented by the hosting unit.
+
+## Free buffs
+
+Run `python hosting/buffs.py /path/to/MMOCoreORB` to check compatibility, then repeat with `--apply` on a clean private checkout. Review both the terminal Lua and SUI handler changes, rebuild and deploy together. The starter grant is installed separately. All character builder terminals sharing the template get this menu. It preserves the existing Enhance Character action.
+
+The Bespin Nights preset lasts eight hours. Edit hosting/buffs.inc before applying for a different balance. Doctor uses a custom Janta-style +2800 per stat on Health, Strength, Constitution, Action, Quickness and Stamina. Dancer adds 1100 Mind. Musician adds 1100 each to Focus and Willpower. Stronger existing effects stay intact, equal effects refresh without shortening longer timers and weaker ones are replaced individually. No credits or consumables are taken.
+
+Squad Leader grants solo players +15 terrain movement, +15 burst run, +10 group melee defense and +10 group ranged defense in Core3's squadleader slot. Grouped users skip this preset. All buffs combines the eligible choices in one click. These are custom values, not a claim about stock consumable stats. Verify with a normal character on your private host, including joining and leaving a group, reconnecting and checking that real leader bonuses replace the solo effect.

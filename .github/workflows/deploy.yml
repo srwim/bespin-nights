@@ -2,7 +2,7 @@ name: Deploy Bespin Nights
 on:
   push:
     branches: [main]
-    paths: ["index.html", "*.png", "status.php", ".htaccess", "deploy.py", "verify.py"]
+    paths: ["index.html", "*.png", "status.php", ".htaccess", "deploy.py", "registration.py", "verify.py"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,11 +19,12 @@ jobs:
           persist-credentials: false
       - name: Check simulator and feed
         run: |
-          python3 -m unittest test_core3_status_server
+          python3 -m unittest discover
           php -l status.php
           php status.php | python3 verify.py
       - name: Upload site over explicit FTPS
         env:
+          REGISTRATION_URL: ${{ vars.BESPIN_REGISTRATION_URL }}
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_TLS_NAME: gator3265.hostgator.com
           FTP_PORT: ${{ secrets.FTP_PORT }}
@@ -32,5 +33,5 @@ jobs:
         run: python3 deploy.py
       - name: Verify public page and status
         run: |
-          curl -fsS --retry 3 https://arok.ai/bespin-nights/ | grep -F 'Bespin Nights'
+          curl -fsS --retry 3 https://arok.ai/bespin-nights/ | grep -F 'id="register"'
           curl -fsS --retry 3 https://arok.ai/bespin-nights/status.json | python3 verify.py

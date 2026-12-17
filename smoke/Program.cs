@@ -1,11 +1,13 @@
 using SwgLaunchpad.Core.Services;
-if (args is ["--check-launch"]) {
+if (args is ["--check-launch", var expectedPort]) {
     var login = File.ReadAllText("login.cfg");
-    return login.Contains("loginServerAddress0=127.0.0.1") && login.Contains("loginServerPort0=44453") ? 0 : 1;
+    return login.Contains("loginServerAddress0=127.0.0.1") && login.Contains($"loginServerPort0={expectedPort}") ? 0 : 1;
 }
 var client = new RegistryClient();
-var registry = await client.GetRegistryAsync("http://127.0.0.1:8787/registry.json");
+var port = int.Parse(Environment.GetEnvironmentVariable("BESPIN_SMOKE_PORT") ?? "8787");
+var registry = await client.GetRegistryAsync($"http://127.0.0.1:{port}/registry.json");
 var m = await client.GetManifestAsync(registry.Servers.Single().ManifestUrl);
+if (m.Auth.RegisterUrl != "https://arok.ai/bespin-nights/#register") throw new Exception("Missing registration URL");
 if (m.ServerId != "bespin-nights-lab") throw new Exception("Expected fixture mode");
 if (await ServerStatusService.CheckAsync(m.Login.Host,m.Login.Port) != ServerOnlineState.Online)
     throw new Exception("Login probe failed");
@@ -34,9 +36,9 @@ try {
         File.Copy(Path.Combine(AppContext.BaseDirectory,name),Path.Combine(dir,name));
     var exe = Path.Combine(dir,m.Client.Executable);
     File.Copy(Path.Combine(AppContext.BaseDirectory,OperatingSystem.IsWindows()?"Smoke.exe":"Smoke"),exe);
-    m.Client.Arguments = "--check-launch";
+    m.Client.Arguments = $"--check-launch {m.Login.Port}";
     using var probe = new LaunchService().Launch(m.ServerId, dir, m);
     if (!probe.WaitForExit(15000) || probe.ExitCode != 0) throw new Exception("Launch failed");
-    Console.WriteLine($"PASS registry, login probe, XML ({online}), patch, no-op, repair, login.cfg, process launch");
+    Console.WriteLine($"PASS registry, registration URL, login probe, XML ({online}), patch, no-op, repair, login.cfg, process launch");
     return 0;
 } finally { Directory.Delete(dir,true); }

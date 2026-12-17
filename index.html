@@ -27,7 +27,7 @@ main,.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(20px,5vw,40px)}
 .status .count{font:400 clamp(30px,4vw,44px)/1 Gloock,serif}
 .status .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok);margin-right:10px;vertical-align:middle}
 .status .dot.down{background:var(--muted)}
-.status .meta{color:var(--muted);font-size:15px}
+.status .meta{color:var(--muted);font-size:14px}
 .grid{display:flex;flex-wrap:wrap;gap:24px 72px;padding:56px 0 24px}
 .grid > div{flex:1 1 380px;min-width:0}
 h2{margin:0 0 12px;font:400 30px/1.2 Gloock,serif}
@@ -38,6 +38,11 @@ code{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfc4a
 .owners{margin:32px 0 64px;padding:28px 32px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .owners p:last-child{margin-bottom:0}
 footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:14px}
+.signup{padding:clamp(22px,4vw,38px) 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;scroll-margin-top:20px}
+.signup div{flex:1 1 360px}.signup p{margin:0;color:var(--muted)}
+.signup strong{font-size:inherit;font-weight:500;color:#efb184}
+.signup a{padding:12px 22px;border-radius:6px;background:#ed905a;color:#190f08;font-weight:500;text-decoration:none}
+.signup a:hover,.signup a:focus-visible{background:#ffb787}
 </style>
 </head>
 <body>
@@ -54,11 +59,17 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
 <span class="meta" id="meta">Loading sample data…</span>
 </section>
 
+<section class="signup" id="register" aria-labelledby="account">
+<div><h2 id="account">Bespin Nights account</h2>
+<p>The game server is in development. You’ll be able to create your account here when the private playtest opens.</p></div>
+<strong>Registration closed</strong>
+</section>
+
 <div class="grid">
 <div>
 <h2>A test server, on purpose</h2>
 <p>Bespin Nights is a demonstration Core3 server. It exists to test the r/swg live population tracker and the SWG Unified Launchpad from end to end, so its player counts are sample data on a daily curve.</p>
-<p>There is no game world to log into yet.</p>
+
 </div>
 <div>
 <dl>

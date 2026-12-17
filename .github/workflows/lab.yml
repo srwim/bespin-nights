@@ -18,6 +18,10 @@ jobs:
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror hosting/test_grant.cpp -o "$RUNNER_TEMP/test_grant"
           "$RUNNER_TEMP/test_grant"
+      - name: Verify independent free buffs
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror hosting/test_buffs.cpp -o "$RUNNER_TEMP/test_buffs"
+          "$RUNNER_TEMP/test_buffs"
       - name: Check unit syntax against a harmless stand-in
         run: |
           sed 's|^ExecStart=.*|ExecStart=/usr/bin/true|' hosting/bespin-nights.service > "$RUNNER_TEMP/bespin-nights.service"

@@ -48,7 +48,7 @@ def routes(origin, host, login, status, live, revision):
                     login=dict(host=host, port=login),
                     client=dict(executable="SWGEmu.exe" if live else "BespinProbe.exe",
                                 arguments="", allowMultiInstance=False),
-                    auth=dict(mode="none"), bannerUrl=origin+"/banner.png",
+                    auth=dict(mode="none", registerUrl="https://arok.ai/bespin-nights/#register"), bannerUrl=origin+"/banner.png",
                     files=dict(format="launchpad", baseUrl=origin+"/patch/",
                                fileManifestUrl=origin+"/files.json"))
     registry = dict(registryVersion=1, servers=[dict(serverId=server_id, name=name,

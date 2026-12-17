@@ -10,7 +10,7 @@ With an imported base client, Install should place `bespin-lab/check.txt` in the
 
 ### Automated verification
 
-Run `python -m unittest discover`. For the C# smoke test, stop the lab first. Build your .NET 8 Launchpad core library, then run `python smoke/run.py`. The default DLL path assumes a sibling **SWG Unified Launchpad** checkout. Override it with `python smoke/run.py "-p:LauncherCore=C:\path\to\SwgLaunchpad.Core.dll"`. The test starts and stops the fixture, verifies discovery, status, patching, repair and login configuration, then launches a local test process in a temporary directory. It never starts a game client.
+Run `python -m unittest discover`. The C# smoke test uses independent temporary ports. Build your .NET 8 Launchpad core library, then run `python smoke/run.py`. The default DLL path assumes a sibling **SWG Unified Launchpad** checkout. Override it with `python smoke/run.py "-p:LauncherCore=C:\path\to\SwgLaunchpad.Core.dll"`. The test starts and stops the fixture, verifies discovery, status, patching, repair and login configuration, then launches a local test process in a temporary directory. It never starts a game client.
 
 ### Private game host
 
@@ -28,3 +28,9 @@ Push to main or run Deploy Bespin Nights manually. Set FTP_SERVER to the cPanel 
 - Keep simulated counts out of production listings.
 
 The PHP endpoint samples a daily curve each minute and reports the maximum for the trailing 24 hours. The separate Python simulator serves XML on port 44455. Run `python core3_status_server.py --host 127.0.0.1` to test it locally.
+
+## Game account registration
+
+The launcher and site share https://arok.ai/bespin-nights/#register. The default page is closed. HostGator never receives player passwords. Registration uses a hosted signup page on the future account service.
+
+After verifying a new ordinary account can log in to the correct game database, set the GitHub Actions repository variable BESPIN_REGISTRATION_URL to the HTTPS signup page including its path. Use a public page URL without credentials or query parameters. Run Deploy Bespin Nights manually and test the Create account button from the site and Launchpad. Remove the variable and redeploy to close registration. The account service must also enforce its own registration policy.

@@ -18,6 +18,7 @@ class TestLab(unittest.TestCase):
         with serve(0, login=0, status=0) as base:
             entry = json.loads(read(base+"/registry.json"))["servers"][0]
             m = json.loads(read(entry["manifestUrl"]))
+            self.assertEqual(m["auth"]["registerUrl"],"https://arok.ai/bespin-nights/#register")
             self.assertEqual(m["serverId"], entry["serverId"])
             with socket.create_connection((m["login"]["host"],m["login"]["port"]), 3):
                 pass
