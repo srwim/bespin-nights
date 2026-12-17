@@ -1,0 +1,27 @@
+[Unit]
+Description=Bespin Nights private server
+Wants=network-online.target
+After=network-online.target mariadb.service
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=bespin
+Group=bespin
+WorkingDirectory=/srv/bespin/runtime
+ExecStartPre=/usr/bin/python3 /opt/bespin/hosting/check.py /srv/bespin/runtime
+ExecStart=/srv/bespin/runtime/core3
+Restart=on-failure
+RestartSec=20
+TimeoutStopSec=180
+LimitNOFILE=65536
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/bespin/runtime
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,20 @@
+name: Launchpad lab
+on:
+  push:
+    paths: ["*.py", "hosting/**", "smoke/**", ".github/workflows/lab.yml"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover
+      - name: Check unit syntax against a harmless stand-in
+        run: |
+          sed 's|^ExecStart=.*|ExecStart=/usr/bin/true|' hosting/bespin-nights.service > "$RUNNER_TEMP/bespin-nights.service"
+          systemd-analyze verify --man=no "$RUNNER_TEMP/bespin-nights.service"

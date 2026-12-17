@@ -2,6 +2,7 @@ name: Deploy Bespin Nights
 on:
   push:
     branches: [main]
+    paths: ["index.html", "*.png", "status.php", ".htaccess", "deploy.py", "verify.py"]
   workflow_dispatch:
 permissions:
   contents: read

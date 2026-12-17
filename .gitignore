@@ -2,3 +2,14 @@ __pycache__/
 *.pyc
 .env
 .env.*
+
+/smoke/bin/
+/smoke/obj/
+/runtime/
+/private/
+*.tre
+*.sql
+*.db
+*.exe
+*.dll
+*.log
