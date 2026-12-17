@@ -18,15 +18,20 @@ jobs:
           def inspect(name):
               result = subprocess.run(['openssl','s_client','-starttls','ftp','-connect',name+':21','-servername',name,'-verify_hostname',name,'-verify_return_error'], input=b'', capture_output=True,timeout=20)
               print('Hostname verification:', result.returncode == 0)
-          inspect(host)
-          p = subprocess.run(['openssl','s_client','-starttls','ftp','-connect',host+':21','-servername',host,'-verify_return_error'],input=b'',capture_output=True,timeout=20,check=True)
-          names = subprocess.check_output(['openssl','x509','-noout','-ext','subjectAltName'],input=p.stdout).decode()
-          for name in re.findall(r'DNS:([a-zA-Z0-9.*-]+)',names):
-              if name.endswith(('.hostgator.com','.websitewelcome.com','.hostgator.net','.unifiedlayer.com','.bluehost.com')):
-                  print('Provider certificate name:',name)
-                  if '*' not in name and socket.gethostbyname(name)==socket.gethostbyname(host):
-                      print('Same address, checking provider hostname')
-                      inspect(name)
-              else:
-                  print('Other certificate name, matches configured host:',name==host)
+          address = socket.gethostbyname(host)
+          try:
+              reverse = socket.gethostbyaddr(address)[0].rstrip('.')
+          except OSError:
+              reverse = ''
+          with socket.create_connection((host,21),timeout=10) as conn:
+              banner = conn.recv(1024).decode(errors='ignore')
+          candidates = {reverse,*re.findall(r'[a-zA-Z0-9-]+\.hostgator\.com',banner)}
+          for name in candidates:
+              if not re.fullmatch(r'[a-zA-Z0-9-]+\.(hostgator|websitewelcome)\.com',name):
+                  print("No provider name in this record")
+                  continue
+              print("Provider DNS:",name)
+              if address in socket.gethostbyname_ex(name)[2]:
+                  print("Same address")
+                  inspect(name)
           PY
