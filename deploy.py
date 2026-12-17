@@ -15,6 +15,9 @@ if not 1 <= port <= 65535:
 print("Using explicit FTPS with the", "default port" if port == 21 else "configured custom port")
 with FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
     ftp.connect(host, port)
+    # cPanel's FTP alias routes to the account IP. Both TLS channels
+    # authenticate the hosting server's certificate name.
+    ftp.host = os.getenv("FTP_TLS_NAME") or host
     ftp.login(os.environ["FTP_USERNAME"], os.environ["FTP_PASSWORD"])
     ftp.prot_p()
     existing = {name.rsplit("/", 1)[-1] for name in ftp.nlst()}

@@ -24,6 +24,7 @@ jobs:
       - name: Upload site over explicit FTPS
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_TLS_NAME: gator3265.hostgator.com
           FTP_PORT: ${{ secrets.FTP_PORT }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}

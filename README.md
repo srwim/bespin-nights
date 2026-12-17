@@ -4,7 +4,7 @@ A simulated Core3 population feed for private testing of the r/swg tracker and S
 
 ## Deployment
 
-Push to main or run Deploy Bespin Nights manually. Set FTP_SERVER to the certificate hostname without a URL scheme, FTP_USERNAME and FTP_PASSWORD to a dedicated FTPS account rooted at the site's bespin-nights folder. Explicit FTPS defaults to port 21. Set the optional FTP_PORT secret only if the provider specifies a different explicit FTPS port. The workflow tests the feed, uploads six public files, then checks the HTTPS site. Apache must allow mod_rewrite and PHP. The static status.json is a local fixture only.
+Push to main or run Deploy Bespin Nights manually. Set FTP_SERVER to the cPanel FTP endpoint without a URL scheme, FTP_USERNAME and FTP_PASSWORD to a dedicated FTPS account rooted at the site's bespin-nights folder. The workflow sets FTP_TLS_NAME to the cPanel server name for TLS verification on both control and data connections. Update this value if the hosting account moves. Explicit FTPS defaults to port 21. Set the optional FTP_PORT secret only if the provider specifies a different explicit FTPS port. The workflow tests the feed, uploads six public files, then checks the HTTPS site. Apache must allow mod_rewrite and PHP. The static status.json is a local fixture only.
 
 ## Private playtest
 
