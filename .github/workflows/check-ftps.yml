@@ -1,4 +1,4 @@
-name: Check FTPS certificate
+name: Verify cPanel FTPS hostname
 on:
   push:
     branches: [check-ftps-certificate]
@@ -8,30 +8,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Inspect public certificate without FTP login
+      - name: Confirm DNS and TLS without login
         env:
           HOST: ${{ secrets.FTP_SERVER }}
         run: |
           python3 - <<'PY'
-          import os, subprocess, re, socket
-          host = os.environ['HOST'].strip().rstrip('.')
-          def inspect(name):
-              result = subprocess.run(['openssl','s_client','-starttls','ftp','-connect',name+':21','-servername',name,'-verify_hostname',name,'-verify_return_error'], input=b'', capture_output=True,timeout=20)
-              print('Hostname verification:', result.returncode == 0)
-          address = socket.gethostbyname(host)
-          try:
-              reverse = socket.gethostbyaddr(address)[0].rstrip('.')
-          except OSError:
-              reverse = ''
-          with socket.create_connection((host,21),timeout=10) as conn:
-              banner = conn.recv(1024).decode(errors='ignore')
-          candidates = {reverse,*re.findall(r'[a-zA-Z0-9-]+\.hostgator\.com',banner)}
-          for name in candidates:
-              if not re.fullmatch(r'[a-zA-Z0-9-]+\.(hostgator|websitewelcome)\.com',name):
-                  print("No provider name in this record")
-                  continue
-              print("Provider DNS:",name)
-              if address in socket.gethostbyname_ex(name)[2]:
-                  print("Same address")
-                  inspect(name)
+          import os,socket,ssl,ftplib
+          name='gator3265.hostgator.com'
+          ip=socket.gethostbyname(name)
+          print('Provider DNS:',ip)
+          print('Same address:',ip in socket.gethostbyname_ex(os.environ['HOST'].strip())[2])
+          with ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=20) as ftp:
+              ftp.connect(name,21)
+              ftp.auth()
+              print('Hostname verification: passed')
           PY
