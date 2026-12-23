@@ -100,10 +100,10 @@ async function refresh() {
     if (!r.ok) throw new Error(r.status);
     const s = await r.json();
     dot.classList.remove("down");
-    const time = new Date(s.updated).toISOString().slice(11, 16);
+    const time = new Date(s.updated).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
     accounts.textContent = n(s.accounts);
     characters.textContent = n(s.characters);
-    meta.textContent = `24hr peak: ${n(s.peakAccounts)} accounts · ${n(s.peak)} characters · updated ${time} UTC`;
+    meta.textContent = `24hr peak: ${n(s.peakAccounts)} accounts · ${n(s.peak)} characters · updated ${time}`;
   } catch {
     accounts.textContent = characters.textContent = '—';
     dot.classList.add('down');
