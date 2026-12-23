@@ -22,7 +22,11 @@ class TestLab(unittest.TestCase):
             self.assertEqual(m["serverId"], entry["serverId"])
             with socket.create_connection((m["login"]["host"],m["login"]["port"]), 3):
                 pass
-            host, port = m["statusUrl"].split(":")
+            s = json.loads(read(m["statusUrl"]))
+            self.assertTrue(0 < s["accounts"] <= s["characters"] <= 116)
+            self.assertEqual(s["characters"], s["online"])
+            self.assertTrue(s["simulated"])
+            host, port = read(base+"/status-port").decode().split(":")
             with socket.create_connection((host,int(port)), 3) as conn:
                 with conn.makefile("rb") as stream:
                     count = ET.parse(stream).findtext("users/connected")
@@ -42,6 +46,8 @@ class TestLab(unittest.TestCase):
             self.assertEqual(m["statusUrl"],"game.example.org:44455")
             self.assertEqual(m["login"]["host"],"game.example.org")
             self.assertNotIn("lab",m["serverId"])
+            with self.assertRaises(urllib.error.HTTPError):
+                read(base+"/status.json")  # no simulated counts for a real server
 
     def test_update(self):
         hashes = []

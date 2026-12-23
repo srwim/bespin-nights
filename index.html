@@ -55,7 +55,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
 </header>
 <main>
 <section class="status" aria-live="polite">
-<span class="count"><span class="dot" id="dot" aria-hidden="true"></span><span id="online">—</span> simulated players online</span>
+<span class="count"><span class="dot" id="dot" aria-hidden="true"></span><span id="online">—</span> simulated accounts online</span>
 <span class="meta" id="meta">Loading sample data…</span>
 </section>
 
@@ -99,8 +99,8 @@ async function refresh() {
     const s = await r.json();
     dot.classList.remove("down");
     const time = new Date(s.updated).toISOString().slice(11, 16);
-    online.textContent = Number(s.online).toLocaleString('en-US');
-    meta.textContent = `peak ${Number(s.peak).toLocaleString('en-US')} in the last 24 hours · updated ${time} UTC`;
+    online.textContent = Number(s.accounts).toLocaleString('en-US');
+    meta.textContent = `${Number(s.characters).toLocaleString('en-US')} characters online · peak ${Number(s.peak).toLocaleString('en-US')} characters in the last 24 hours · updated ${time} UTC`;
   } catch {
     online.textContent = '—';
     dot.classList.add('down');

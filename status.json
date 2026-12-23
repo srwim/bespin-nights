@@ -1,6 +1,8 @@
 {
   "name": "Bespin Nights",
   "online": 87,
+  "accounts": 52,
+  "characters": 87,
   "peak": 112,
   "engine": "Core3",
   "era": "Pre-CU",

@@ -13,6 +13,9 @@ if (await ServerStatusService.CheckAsync(m.Login.Host,m.Login.Port) != ServerOnl
     throw new Exception("Login probe failed");
 var online = await new PopulationService().GetPopulationAsync(m.StatusUrl);
 if (online is null or < 0 or > 116) throw new Exception("Bad count");
+using var http = new HttpClient();
+var fromPort = await new PopulationService().GetPopulationAsync(await http.GetStringAsync($"http://127.0.0.1:{port}/status-port"));
+if (fromPort is null || fromPort < online || fromPort > 116) throw new Exception("Bad Core3 port count");
 var dir = Directory.CreateTempSubdirectory("bespin-smoke-").FullName;
 try {
     var fm = await client.GetFileManifestAsync(m.Files.FileManifestUrl, m.Files.Format);
@@ -39,6 +42,6 @@ try {
     m.Client.Arguments = $"--check-launch {m.Login.Port}";
     using var probe = new LaunchService().Launch(m.ServerId, dir, m);
     if (!probe.WaitForExit(15000) || probe.ExitCode != 0) throw new Exception("Launch failed");
-    Console.WriteLine($"PASS registry, registration URL, login probe, XML ({online}), patch, no-op, repair, login.cfg, process launch");
+    Console.WriteLine($"PASS registry, registration URL, login probe, accounts ({online}), Core3 port characters ({fromPort}), patch, no-op, repair, login.cfg, process launch");
     return 0;
 } finally { Directory.Delete(dir,true); }

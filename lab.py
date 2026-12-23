@@ -10,7 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from core3_status_server import Handler as Status
+from core3_status_server import Handler as Status, status as reading, status_doc
 
 LOCAL = "127.0.0.1"
 
@@ -31,6 +31,8 @@ class HTTP(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         mime, data = item
+        if callable(data):
+            data = data()
         self.send_response(200)
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(data)))
@@ -44,7 +46,7 @@ def routes(origin, host, login, status, live, revision):
     name = "Bespin Nights (private)" if live else "Bespin Nights (simulated)"
     manifest = dict(manifestVersion=1, serverId=server_id, name=name,
                     description="Private server test" if live else "Fixture only. No game login.",
-                    era="Pre-CU", engine="Core3", statusUrl=f"{host}:{status}",
+                    era="Pre-CU", engine="Core3", statusUrl=f"{host}:{status}" if live else origin+"/status.json",
                     login=dict(host=host, port=login),
                     client=dict(executable="SWGEmu.exe" if live else "BespinProbe.exe",
                                 arguments="", allowMultiInstance=False),
@@ -58,6 +60,11 @@ def routes(origin, host, login, status, live, revision):
                 sha256=hashlib.sha256(payload).hexdigest())
     docs = {"server.json": manifest, "files.json": {"files":[file]}, "registry.json": registry}
     result = {"/"+key: ("application/json", json.dumps(doc).encode()) for key,doc in docs.items()}
+    if not live:
+        # The card reads status.json (accounts and characters). The Core3 port still
+        # listens for testing characters-only servers; /status-port says where.
+        result["/status.json"] = ("application/json", lambda: json.dumps(status_doc(reading())).encode())
+        result["/status-port"] = ("text/plain", f"{host}:{status}".encode())
     result["/patch/"+file["path"]] = ("text/plain", payload)
     result["/banner.png"] = ("image/png", Path(__file__).with_name("banner.png").read_bytes())
     return result

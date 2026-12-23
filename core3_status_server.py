@@ -35,6 +35,11 @@ def population(now):
     return max(0, round(base + 6 * math.sin(now / 420)))
 
 
+def accounts(characters):
+    """Sample ratio: some players have a second character online."""
+    return round(characters * 0.6)
+
+
 def peak_since_start(now):
     # ponytail: rescans the curve once a minute since start; a week is about
     # 10,000 evaluations per request. Keep a running max if it ever matters.
@@ -43,9 +48,16 @@ def peak_since_start(now):
 
 def status(now=None):
     now = time.time() if now is None else now
-    return {"name": NAME, "online": population(now), "peak": peak_since_start(now),
+    return {"name": NAME, "online": population(now), "accounts": accounts(population(now)), "peak": peak_since_start(now),
             "cap": CAP, "uptime": int(now - STARTED),
             "updated": datetime.fromtimestamp(now, timezone.utc).isoformat(timespec="seconds")}
+
+
+def status_doc(s):
+    """What an owner's status.json should carry; the port only has characters."""
+    return {"name": s["name"], "online": s["online"], "accounts": s["accounts"],
+            "characters": s["online"], "peak": s["peak"], "engine": "Core3", "era": "Pre-CU",
+            "simulated": True, "updated": s["updated"]}
 
 
 def status_xml(s):
@@ -74,9 +86,7 @@ class Handler(socketserver.BaseRequestHandler):
 
 def write_json_forever(path):
     while True:
-        s = status()
-        doc = {"name": s["name"], "online": s["online"], "peak": s["peak"],
-               "engine": "Core3", "era": "Pre-CU", "updated": s["updated"]}
+        doc = status_doc(status())
         tmp = f"{path}.tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(doc, f, indent=2)
