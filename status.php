@@ -25,5 +25,6 @@ echo json_encode([
     'name' => 'Bespin Nights', 'engine' => 'Core3', 'era' => 'Pre-CU',
     'simulated' => true, 'online' => $online,
     'accounts' => accounts($online), 'characters' => $online, 'peak' => $peak,
+    'peakAccounts' => accounts($peak),
     'peakWindowHours' => 24, 'updated' => gmdate('c', $minute)
 ]), "\n";

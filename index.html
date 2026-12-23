@@ -55,7 +55,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
 </header>
 <main>
 <section class="status" aria-live="polite">
-<span class="count"><span class="dot" id="dot" aria-hidden="true"></span><span id="online">—</span> simulated accounts online</span>
+<span class="count"><span class="dot" id="dot" aria-hidden="true"></span><span id="accounts">—</span> accounts online · <span id="characters">—</span> characters online (simulated)</span>
 <span class="meta" id="meta">Loading sample data…</span>
 </section>
 
@@ -90,7 +90,9 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
 <script>
 async function refresh() {
 
-  const online = document.getElementById('online');
+  const accounts = document.getElementById('accounts');
+  const characters = document.getElementById('characters');
+  const n = v => Number(v).toLocaleString('en-US');
   const meta = document.getElementById('meta');
   const dot = document.getElementById('dot');
   try {
@@ -99,10 +101,11 @@ async function refresh() {
     const s = await r.json();
     dot.classList.remove("down");
     const time = new Date(s.updated).toISOString().slice(11, 16);
-    online.textContent = Number(s.accounts).toLocaleString('en-US');
-    meta.textContent = `${Number(s.characters).toLocaleString('en-US')} characters online · peak ${Number(s.peak).toLocaleString('en-US')} characters in the last 24 hours · updated ${time} UTC`;
+    accounts.textContent = n(s.accounts);
+    characters.textContent = n(s.characters);
+    meta.textContent = `24hr peak: ${n(s.peakAccounts)} accounts · ${n(s.peak)} characters · updated ${time} UTC`;
   } catch {
-    online.textContent = '—';
+    accounts.textContent = characters.textContent = '—';
     dot.classList.add('down');
     meta.textContent = 'Sample feed unavailable';
   }

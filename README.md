@@ -27,7 +27,7 @@ Push to main or run Deploy Bespin Nights manually. Set FTP_SERVER to the cPanel 
 - Choose Core3 and Pre-CU. Use banner.png for the banner.
 - Keep simulated counts out of production listings.
 
-The PHP endpoint samples a daily curve each minute and reports simulated accounts and characters, plus the most characters in the trailing 24 hours. The separate Python simulator serves XML on port 44455. Run `python core3_status_server.py --host 127.0.0.1` to test it locally.
+The PHP endpoint samples a daily curve each minute and reports simulated accounts and characters, plus the peak of each in the trailing 24 hours. The separate Python simulator serves XML on port 44455. Run `python core3_status_server.py --host 127.0.0.1` to test it locally.
 
 ## Game account registration
 

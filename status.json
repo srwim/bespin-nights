@@ -4,6 +4,7 @@
   "accounts": 52,
   "characters": 87,
   "peak": 112,
+  "peakAccounts": 67,
   "engine": "Core3",
   "era": "Pre-CU",
   "simulated": true,
