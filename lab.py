@@ -46,7 +46,7 @@ def routes(origin, host, login, status, live, revision):
     name = "Bespin Nights (private)" if live else "Bespin Nights (simulated)"
     manifest = dict(manifestVersion=1, serverId=server_id, name=name,
                     description="Private server test" if live else "Fixture only. No game login.",
-                    era="Pre-CU", engine="Core3", statusUrl=f"{host}:{status}" if live else origin+"/status.json",
+                    era="Pre-CU", engine="Core3", website="https://arok.ai/bespin-nights/", statusUrl=f"{host}:{status}" if live else origin+"/status.json",
                     login=dict(host=host, port=login),
                     client=dict(executable="SWGEmu.exe" if live else "BespinProbe.exe",
                                 arguments="", allowMultiInstance=False),
