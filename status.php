@@ -1,30 +1,40 @@
 <?php
+// Simulated population for Bespin Nights and its sister test servers.
 declare(strict_types=1);
 
-function population(int $minute): int {
+$servers = json_decode(file_get_contents(__DIR__ . '/servers.json'), true);
+$id = PHP_SAPI === 'cli' ? ($argv[1] ?? 'bespin-nights') : ($_GET['server'] ?? 'bespin-nights');
+if (!is_string($id) || !isset($servers[$id])) {
+    http_response_code(404);
+    exit;
+}
+$s = $servers[$id];
+
+function population(array $s, int $minute): int {
     $hour = ($minute % 86400) / 3600;
-    return (int) round(65 + 45 * cos(($hour - 2) * M_PI / 12) + 6 * sin($minute / 420));
+    return (int) round($s['mean'] + $s['swing'] * cos(($hour - $s['peakHour']) * M_PI / 12)
+        + $s['wobble'] * sin($minute / 420));
 }
 
 // Sample ratio: some players have a second character online.
-function accounts(int $characters): int {
-    return (int) round($characters * 0.6);
+function accounts(array $s, int $characters): int {
+    return (int) round($characters * $s['accountRatio']);
 }
 
 $now = time();
 $minute = $now - $now % 60;
-$online = population($minute);
+$online = population($s, $minute);
 $peak = $online;
 for ($i = 1; $i < 1440; ++$i) {
-    $peak = max($peak, population($minute - $i * 60));
+    $peak = max($peak, population($s, $minute - $i * 60));
 }
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 echo json_encode([
-    'name' => 'Bespin Nights', 'engine' => 'Core3', 'era' => 'Pre-CU',
+    'name' => $s['name'], 'engine' => $s['engine'], 'era' => $s['era'],
     'simulated' => true, 'online' => $online,
-    'accounts' => accounts($online), 'characters' => $online, 'peak' => $peak,
-    'peakAccounts' => accounts($peak),
+    'accounts' => accounts($s, $online), 'characters' => $online, 'peak' => $peak,
+    'peakAccounts' => accounts($s, $peak),
     'peakWindowHours' => 24, 'updated' => gmdate('c', $minute)
 ]), "\n";

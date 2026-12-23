@@ -1,2 +1,4 @@
+# Bespin Nights and its sister test servers
 RewriteEngine On
 RewriteRule ^status\.json$ status.php [END]
+RewriteRule ^(echo-drift|wroshyr-hollow)/status\.json$ status.php?server=$1 [END]

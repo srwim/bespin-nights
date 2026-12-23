@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wroshyr Hollow: a Holocore test server for r/swg</title>
+<meta name="description" content="Wroshyr Hollow is a demonstration Holocore server used to test the r/swg live population tracker and the SWG Unified Launchpad.">
+<meta property="og:title" content="Wroshyr Hollow">
+<meta property="og:description" content="A Holocore test server for the r/swg live population tracker.">
+<meta property="og:image" content="banner.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Grenze+Gotisch:wght@500&display=swap">
+<link rel="stylesheet" href="../site.css">
+<style>
+:root{--ground:#081611;--surface:#0f241b;--line:#1f4031;--text:#e2ebd3;--muted:#98b09a;--accent:#ffc35c;--ok:#8fd17a;--hover:#ffd891;--title:#f2f0c6;--tagline:#e0e6b8;--code:#c5d6a8;--display:'Grenze Gotisch',Georgia,serif;--body:'Alegreya Sans',system-ui,sans-serif}
+html{font-size:18px}
+h1,h2,.status .count{font-weight:500}
+h2{font-size:34px}
+</style>
+</head>
+<body>
+<header class="hero">
+<img src="hero.png" alt="Treehouses with lit windows on giant trunks, joined by rope bridges, with a full moon behind the forest" width="2400" height="800">
+<div class="copy">
+<h1>Wroshyr Hollow</h1>
+<p class="tag">CU · Holocore · a village in the high branches</p>
+</div>
+</header>
+<main>
+<section class="status" aria-live="polite">
+<span class="count"><span class="dot" id="dot" aria-hidden="true"></span><span id="accounts">—</span> accounts online · <span id="characters">—</span> characters online (simulated)</span>
+<span class="meta" id="meta">Loading sample data…</span>
+</section>
+
+<div class="grid">
+<div>
+<h2>Small, and up in the trees</h2>
+<p>Wroshyr Hollow is a demonstration Holocore server. It stands in for a small community that is busiest in the Australian evening, so the tracker and the launcher have a quiet listing to show properly. Its player counts are sample data on a daily curve.</p>
+</div>
+<div>
+<dl>
+<dt>Era</dt><dd>CU</dd>
+<dt>Engine</dt><dd>Holocore</dd>
+<dt>Status address</dt><dd><code>https://arok.ai/bespin-nights/wroshyr-hollow/status.json</code></dd>
+<dt>Population</dt><dd>Sample data, in the format the r/swg tracker reads</dd>
+</dl>
+</div>
+</div>
+
+<section class="fleet">
+<h2>The other test servers</h2>
+<ul>
+<li><a href="../"><img src="../banner.png" alt="Bespin Nights (Core3, Pre-CU): a city on a floating rock at sunset" width="1200" height="400" loading="lazy"></a></li>
+<li><a href="../echo-drift/"><img src="../echo-drift/banner.png" alt="Echo Drift (Source, NGE): an ice base under a pale sun" width="1200" height="400" loading="lazy"></a></li>
+</ul>
+</section>
+
+<section class="owners">
+<h2>Run your own server?</h2>
+<p>We’re testing population reporting for the <a href="https://github.com/srwim/SWG-Unified-Launchpad">SWG Unified Launchpad</a> and r/swg. This demo uses simulated player counts.</p>
+</section>
+</main>
+<footer><div class="wrap">Wroshyr Hollow is a test server for r/swg. Banner art is original.</div></footer>
+<script src="../status.js"></script>
+</body>
+</html>

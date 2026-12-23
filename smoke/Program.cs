@@ -6,11 +6,16 @@ if (args is ["--check-launch", var expectedPort]) {
 var client = new RegistryClient();
 var port = int.Parse(Environment.GetEnvironmentVariable("BESPIN_SMOKE_PORT") ?? "8787");
 var registry = await client.GetRegistryAsync($"http://127.0.0.1:{port}/registry.json");
-var m = await client.GetManifestAsync(registry.Servers.Single().ManifestUrl);
+var m = await client.GetManifestAsync(registry.Servers.First().ManifestUrl);
 if (m.Auth.RegisterUrl != "https://arok.ai/bespin-nights/#register") throw new Exception("Missing registration URL");
 if (m.ServerId != "bespin-nights-lab") throw new Exception("Expected fixture mode");
 if (await ServerStatusService.CheckAsync(m.Login.Host,m.Login.Port) != ServerOnlineState.Online)
     throw new Exception("Login probe failed");
+foreach (var entry in registry.Servers.Skip(1)) {
+    var sister = await client.GetManifestAsync(entry.ManifestUrl);
+    if (sister.Engine is not ("Source" or "Holocore")) throw new Exception("Unexpected engine");
+    if (await new PopulationService().GetPopulationAsync(sister.StatusUrl) is null) throw new Exception("No count for " + sister.Name);
+}
 var online = await new PopulationService().GetPopulationAsync(m.StatusUrl);
 if (online is null or < 0 or > 116) throw new Exception("Bad count");
 using var http = new HttpClient();

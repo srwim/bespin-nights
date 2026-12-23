@@ -1,0 +1,5 @@
+{
+  "bespin-nights": {"name": "Bespin Nights", "engine": "Core3", "era": "Pre-CU", "mean": 65, "swing": 45, "wobble": 6, "peakHour": 2, "accountRatio": 0.6},
+  "echo-drift": {"name": "Echo Drift", "engine": "Source", "era": "NGE", "mean": 214, "swing": 88, "wobble": 9, "peakHour": 20, "accountRatio": 0.72},
+  "wroshyr-hollow": {"name": "Wroshyr Hollow", "engine": "Holocore", "era": "CU", "mean": 27, "swing": 15, "wobble": 3, "peakHour": 10, "accountRatio": 0.81}
+}

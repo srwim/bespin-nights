@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echo Drift: a Source test server for r/swg</title>
+<meta name="description" content="Echo Drift is a demonstration Source server used to test the r/swg live population tracker and the SWG Unified Launchpad.">
+<meta property="og:title" content="Echo Drift">
+<meta property="og:description" content="A Source test server for the r/swg live population tracker.">
+<meta property="og:image" content="banner.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500&family=Big+Shoulders+Display:wght@800&display=swap">
+<link rel="stylesheet" href="../site.css">
+<style>
+:root{--ground:#f1f6f7;--surface:#e2edf0;--line:#bfd3d9;--text:#12303f;--muted:#4a6775;--accent:#b23a12;--ok:#1f8a5b;--hover:#8c2b0b;--title:#fff;--tagline:#fff;--code:#1d4a5e;--display:'Big Shoulders Display',Impact,sans-serif;--body:Barlow,system-ui,sans-serif}
+/* The title sits in the sky here; the snow below is too bright for it. */
+.hero .copy{bottom:auto;top:clamp(18px,4vw,56px)}
+h1{font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:.9}
+h2,.status .count{font-weight:800}
+@media (max-width:560px){.tag{max-width:21ch;line-height:1.35}} /* clear of the masts */
+</style>
+</head>
+<body>
+<header class="hero">
+<img src="hero.png" alt="A dark ice base with domes, radio masts and a lit hangar, half buried in snowdrifts under a pale sun" width="2400" height="800">
+<div class="copy">
+<h1>Echo Drift</h1>
+<p class="tag">NGE · Source · an ice base at the edge of the storm</p>
+</div>
+</header>
+<main>
+<section class="status" aria-live="polite">
+<span class="count"><span class="dot" id="dot" aria-hidden="true"></span><span id="accounts">—</span> accounts online · <span id="characters">—</span> characters online (simulated)</span>
+<span class="meta" id="meta">Loading sample data…</span>
+</section>
+
+<div class="grid">
+<div>
+<h2>Somebody has to hold the ice</h2>
+<p>Echo Drift is a demonstration Source server. It stands in for a large server with a European evening peak, so the tracker and the launcher have a busy listing to sort against. Its player counts are sample data on a daily curve.</p>
+</div>
+<div>
+<dl>
+<dt>Era</dt><dd>NGE</dd>
+<dt>Engine</dt><dd>Source (original SOE code)</dd>
+<dt>Status address</dt><dd><code>https://arok.ai/bespin-nights/echo-drift/status.json</code></dd>
+<dt>Population</dt><dd>Sample data, in the format the r/swg tracker reads</dd>
+</dl>
+</div>
+</div>
+
+<section class="fleet">
+<h2>The other test servers</h2>
+<ul>
+<li><a href="../"><img src="../banner.png" alt="Bespin Nights (Core3, Pre-CU): a city on a floating rock at sunset" width="1200" height="400" loading="lazy"></a></li>
+<li><a href="../wroshyr-hollow/"><img src="../wroshyr-hollow/banner.png" alt="Wroshyr Hollow (Holocore, CU): a treetop village under a full moon" width="1200" height="400" loading="lazy"></a></li>
+</ul>
+</section>
+
+<section class="owners">
+<h2>Run your own server?</h2>
+<p>We’re testing population reporting for the <a href="https://github.com/srwim/SWG-Unified-Launchpad">SWG Unified Launchpad</a> and r/swg. This demo uses simulated player counts.</p>
+</section>
+</main>
+<footer><div class="wrap">Echo Drift is a test server for r/swg. Banner art is original.</div></footer>
+<script src="../status.js"></script>
+</body>
+</html>

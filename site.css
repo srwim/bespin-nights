@@ -1,0 +1,37 @@
+/* Shared layout. Each page sets its own colors and fonts in :root. */
+*{box-sizing:border-box}
+html{background:var(--ground);color:var(--text);font:400 17px/1.65 var(--body)}
+body{margin:0}
+a{color:var(--accent);text-underline-offset:3px}a:hover{color:var(--hover)}
+.hero{position:relative;height:clamp(360px,42vw,600px);overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+.hero .copy{position:absolute;left:clamp(20px,5vw,72px);bottom:clamp(28px,6vw,72px);right:20px}
+h1{margin:0;font:400 clamp(56px,9vw,128px)/0.95 var(--display);letter-spacing:-0.02em;color:var(--title)}
+.tag{margin:12px 0 0;font-size:clamp(16px,1.6vw,20px);color:var(--tagline)}
+main,.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(20px,5vw,40px)}
+.status{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px;padding:22px 0;border-bottom:1px solid var(--line)}
+.status .count{font:400 clamp(30px,4vw,44px)/1 var(--display)}
+.status .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok);margin-right:10px;vertical-align:middle}
+.status .dot.down{background:var(--muted)}
+.status .meta{color:var(--muted);font-size:14px}
+.grid{display:flex;flex-wrap:wrap;gap:24px 72px;padding:56px 0 24px}
+.grid > div{flex:1 1 380px;min-width:0}
+h2{margin:0 0 12px;font:400 30px/1.2 var(--display)}
+p{margin:0 0 14px;max-width:62ch}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 24px;margin:0;font-size:15px}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--code)}
+.owners{margin:32px 0 64px;padding:28px 32px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.owners p:last-child{margin-bottom:0}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:14px}
+.signup{padding:clamp(22px,4vw,38px) 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;scroll-margin-top:20px}
+.signup div{flex:1 1 360px}.signup p{margin:0;color:var(--muted)}
+.signup strong{font-size:inherit;font-weight:500;color:#efb184}
+.signup a{padding:12px 22px;border-radius:6px;background:#ed905a;color:#190f08;font-weight:500;text-decoration:none}
+.signup a:hover,.signup a:focus-visible{background:#ffb787}
+/* Links between the test servers */
+.fleet{padding:8px 0 24px}
+.fleet ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.fleet a{display:block}
+.fleet img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.fleet a:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:10px}

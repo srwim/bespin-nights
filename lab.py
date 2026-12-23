@@ -2,10 +2,13 @@
 import argparse
 import hashlib
 import json
+import math
 import re
 import socketserver
 import threading
+import time
 from contextlib import ExitStack, contextmanager
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -13,6 +16,25 @@ from urllib.parse import urlsplit
 from core3_status_server import Handler as Status, status as reading, status_doc
 
 LOCAL = "127.0.0.1"
+ROOT = Path(__file__).resolve().parent
+SITE = "https://arok.ai/bespin-nights/"
+SERVERS = json.loads((ROOT/"servers.json").read_text(encoding="utf-8"))
+SISTERS = [key for key in SERVERS if key != "bespin-nights"]
+
+
+def sample(s, now=None):
+    """The same daily curve as status.php, for the servers that aren't Core3."""
+    now = int(time.time() if now is None else now) // 60 * 60
+
+    def count(t):
+        return round(s["mean"] + s["swing"] * math.cos((t % 86400 / 3600 - s["peakHour"]) * math.pi / 12)
+                     + s["wobble"] * math.sin(t / 420))
+
+    online, peak = count(now), max(count(now - i * 60) for i in range(1440))
+    return dict(name=s["name"], engine=s["engine"], era=s["era"], simulated=True, online=online,
+                accounts=round(online * s["accountRatio"]), characters=online, peak=peak,
+                peakAccounts=round(peak * s["accountRatio"]), peakWindowHours=24,
+                updated=datetime.fromtimestamp(now, timezone.utc).isoformat(timespec="seconds"))
 
 
 class Probe(socketserver.BaseRequestHandler):
@@ -65,8 +87,19 @@ def routes(origin, host, login, status, live, revision):
         # listens for testing characters-only servers; /status-port says where.
         result["/status.json"] = ("application/json", lambda: json.dumps(status_doc(reading())).encode())
         result["/status-port"] = ("text/plain", f"{host}:{status}".encode())
+        for key in SISTERS:
+            s, base = SERVERS[key], f"{origin}/{key}"
+            m = manifest | dict(serverId=key+"-lab", name=s["name"]+" (simulated)", era=s["era"], engine=s["engine"],
+                                website=SITE+key+"/", statusUrl=base+"/status.json", bannerUrl=base+"/banner.png",
+                                auth=dict(mode="none"))
+            registry["servers"].append(dict(serverId=m["serverId"], name=m["name"],
+                                            manifestUrl=base+"/server.json", status="verified"))
+            result[f"/{key}/server.json"] = ("application/json", json.dumps(m).encode())
+            result[f"/{key}/status.json"] = ("application/json", lambda s=s: json.dumps(sample(s)).encode())
+            result[f"/{key}/banner.png"] = ("image/png", (ROOT/key/"banner.png").read_bytes())
+        result["/registry.json"] = ("application/json", json.dumps(registry).encode())
     result["/patch/"+file["path"]] = ("text/plain", payload)
-    result["/banner.png"] = ("image/png", Path(__file__).with_name("banner.png").read_bytes())
+    result["/banner.png"] = ("image/png", (ROOT/"banner.png").read_bytes())
     return result
 
 
@@ -100,8 +133,11 @@ if __name__ == "__main__":
     p.add_argument("--port", type=int, default=8787)
     p.add_argument("--login", type=int, default=44453)
     p.add_argument("--status", type=int, default=44455)
-    with serve(**vars(p.parse_args())) as url:
+    args = p.parse_args()
+    with serve(**vars(args)) as url:
         print("Add server:", url+"/server.json", flush=True)
+        for key in () if args.live else SISTERS:
+            print("Add server:", f"{url}/{key}/server.json", flush=True)
         try:
             threading.Event().wait()
         except KeyboardInterrupt:
